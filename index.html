@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffd7e6">
+  <title>Our 3rd Anniversary ❤️</title>
+  <style>
+    :root {
+      --pink: #ff78aa;
+      --deep-pink: #e94f8d;
+      --soft-pink: #fff0f6;
+      --ink: #71334e;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      background: #080912;
+      color: white;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+
+    /* Opening: cinematic fake terminal */
+    #hackingScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+      padding: 24px 18px;
+      background:
+        radial-gradient(ellipse at center, rgba(12, 55, 39, .32), transparent 65%),
+        #050807;
+      color: #73ff9b;
+      font: 12px/1.55 "Courier New", monospace;
+      transition: opacity 1s ease;
+    }
+    #hackingScreen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom, transparent 0, transparent 3px,
+        rgba(0,0,0,.22) 4px, rgba(0,0,0,.22) 5px
+      );
+    }
+    .terminal-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(115,255,155,.35);
+      color: #baffca;
+      letter-spacing: 1px;
+    }
+    #terminalLines {
+      position: relative;
+      z-index: 1;
+      height: calc(100% - 54px);
+      overflow: hidden;
+      padding-top: 12px;
+      overflow-wrap: anywhere;
+    }
+    .terminal-line { margin: 0 0 5px; opacity: .9; }
+    .terminal-line.dim { color: #45bd75; opacity: .62; }
+    .terminal-line.alert { color: #ffe28b; }
+    .terminal-line.good { color: #aaffc0; }
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 13px;
+      margin-left: 3px;
+      vertical-align: -2px;
+      background: #8dffa9;
+      animation: blink .7s steps(2, start) infinite;
+    }
+    @keyframes blink { to { visibility: hidden; } }
+
+    /* White transition and envelope */
+    #whiteScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+    #whiteScreen.visible { opacity: 1; visibility: visible; }
+    .letter-wrap {
+      text-align: center;
+      color: var(--deep-pink);
+      opacity: 0;
+      transform: translateY(24px) scale(.72);
+    }
+    .letter-wrap.pop {
+      animation: letterPop .85s cubic-bezier(.2, 1.5, .45, 1) forwards;
+    }
+    @keyframes letterPop {
+      0% { opacity: 0; transform: translateY(24px) scale(.55); }
+      70% { opacity: 1; transform: translateY(-5px) scale(1.08); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .envelope {
+      position: relative;
+      width: 145px;
+      height: 105px;
+      margin: 0 auto 18px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #ffb2ce, #ff79aa);
+      box-shadow: 0 15px 35px rgba(233,79,141,.22);
+    }
+    .envelope::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #ffd5e4;
+      clip-path: polygon(0 0, 50% 58%, 100% 0);
+      border-radius: 10px 10px 0 0;
+    }
+    .envelope::after {
+      content: "♥";
+      position: absolute;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font: 34px Georgia, serif;
+      text-shadow: 0 2px 5px rgba(180,40,100,.18);
+    }
+    .letter-wrap h1 {
+      margin: 0;
+      font-size: clamp(25px, 7vw, 36px);
+      letter-spacing: 2px;
+    }
+    .letter-wrap p { margin: 8px 0 0; color: #bd7190; font: 14px Arial, sans-serif; }
+    #openLetter {
+      margin-top: 25px;
+      padding: 13px 25px;
+      border: 0;
+      border-radius: 999px;
+      color: white;
+      background: linear-gradient(135deg, #ff8ab6, #e94f8d);
+      box-shadow: 0 7px 20px rgba(233,79,141,.25);
+      font-size: 15px;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform .2s, opacity .5s;
+    }
+    #openLetter.show { opacity: 1; pointer-events: auto; }
+    #openLetter:active { transform: scale(.96); }
+
+    /* Anniversary message */
+    #surpriseScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255,255,255,.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 85% 22%, rgba(255,255,255,.8) 0 2px, transparent 3px),
+        linear-gradient(145deg, #ffe6ef, #ffc4dc 48%, #fff0f6);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity .8s ease, visibility .8s ease;
+    }
+    #surpriseScreen.visible { opacity: 1; visibility: visible; }
+    .floating-heart {
+      position: absolute;
+      color: rgba(233,79,141,.22);
+      font-size: 22px;
+      animation: floatHeart 7s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .floating-heart:nth-child(1) { left: 7%; top: 13%; }
+    .floating-heart:nth-child(2) { right: 8%; top: 24%; animation-delay: -2s; }
+    .floating-heart:nth-child(3) { left: 13%; bottom: 12%; animation-delay: -4s; }
+    .floating-heart:nth-child(4) { right: 12%; bottom: 10%; animation-delay: -1s; }
+    @keyframes floatHeart {
+      0%,100% { transform: translateY(0) rotate(-8deg); }
+      50% { transform: translateY(-18px) rotate(9deg); }
+    }
+
+    /* Image and letter are one single scrolling unit */
+    #loveCard {
+      width: min(100%, 520px);
+      max-height: calc(100dvh - 32px);
+      padding: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.95);
+      border-radius: 25px;
+      background: rgba(255,255,255,.83);
+      box-shadow: 0 18px 55px rgba(186,73,121,.2);
+      color: var(--ink);
+      opacity: 0;
+      transform: translateY(35px) scale(.88);
+    }
+    #loveCard.pop {
+      animation: cardPop .9s cubic-bezier(.18, 1.35, .42, 1) forwards;
+    }
+    @keyframes cardPop {
+      0% { opacity: 0; transform: translateY(35px) scale(.82); }
+      75% { opacity: 1; transform: translateY(-5px) scale(1.025); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    #cardScroller {
+      max-height: calc(100dvh - 64px);
+      overflow: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: #f39abb #ffe5ef;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    #photoFrame {
+      position: relative;
+      width: 100%;
+      margin: 0 auto 17px;
+      padding: 9px;
+      border: 3px double #e9a0bb;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #fff, #ffe0ec, #fff);
+      box-shadow: 0 5px 17px rgba(196,82,130,.15);
+    }
+    #photoFrame::before, #photoFrame::after {
+      position: absolute;
+      z-index: 1;
+      color: #e45d94;
+      font-size: 24px;
+      line-height: 1;
+      text-shadow: 0 1px white;
+    }
+    #photoFrame::before { content: "♥"; top: -10px; left: -7px; }
+    #photoFrame::after { content: "♥"; right: -7px; bottom: -10px; }
+    #photo {
+      display: block;
+      width: 100%;
+      max-height: 42dvh;
+      min-height: 150px;
+      object-fit: contain;
+      border-radius: 10px;
+      background: #fff2f7;
+    }
+    .photo-caption {
+      margin: 9px 0 0;
+      text-align: center;
+      color: #d65c91;
+      font: italic 13px Arial, sans-serif;
+      letter-spacing: .5px;
+    }
+    #message {
+      padding: 2px 7px 13px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: clamp(15px, 3.9vw, 17px);
+      line-height: 1.85;
+      text-align: center;
+      color: #71334e;
+    }
+    .message-heading {
+      display: block;
+      margin: 2px 0 17px;
+      color: #df4d8b;
+      font: bold clamp(19px, 5vw, 23px)/1.4 Arial, sans-serif;
+      text-shadow: 0 1px 0 white;
+    }
+    #scrollHint {
+      padding: 8px 0 3px;
+      color: #d66c98;
+      text-align: center;
+      font: 12px Arial, sans-serif;
+    }
+    #scrollHint.hidden { display: none; }
+    #audioStatus {
+      margin-top: 9px;
+      color: #bd6b8e;
+      text-align: center;
+      font: 11px Arial, sans-serif;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <section id="hackingScreen" aria-label="Opening animation">
+    <div class="terminal-top">
+      <span>REMOTE ACCESS // LOVE_PROTOCOL</span>
+      <span id="clock">00:00:00</span>
+    </div>
+    <div id="terminalLines"></div>
+  </section>
+
+  <section id="whiteScreen" aria-label="A letter for you">
+    <div class="letter-wrap" id="letterWrap">
+      <div class="envelope"></div>
+      <h1>A LETTER FOR YOU</h1>
+      <p>Someone has something special to tell you...</p>
+      <button id="openLetter" type="button">Open your letter 💌</button>
+    </div>
+  </section>
+
+  <main id="surpriseScreen">
+    <span class="floating-heart">♥</span>
+    <span class="floating-heart">♡</span>
+    <span class="floating-heart">♥</span>
+    <span class="floating-heart">♡</span>
+
+    <article id="loveCard">
+      <div id="cardScroller">
+        <div id="photoFrame">
+          <img id="photo" src="p1.img" alt="Our special anniversary picture">
+          <p class="photo-caption">A little piece of my favorite memories ♡</p>
+        </div>
+
+        <div id="message"><span class="message-heading">HAPPY 3RD ANNIVERSARY MY BEAUTIFUL LOVELY GORGEOUS BABYYYY!!❤️❤️</span>
+I can't believe it's already been 3 years myloveee, dali ra kayos panahon sa. Thank you for everything loveelovee kooo, for staying by my side, for understanding me, and for loving me even when I'm not easy to understand. We've been through a lot, and bisag usahay natay misunderstandings, I'm still thankful, because we're still here together my loveee🥺❤️
+
+I know I'm not a perfect boyfriend, but I promise to keep doing my best for you and for us.my lovee, I hope we stay strong and continue making memories together babyyy, I don't know what the future holds, but I know I want you to be part of it mylovee kooo!❤️
+
+I LOVE YOUUU SOOO MUCHHH MY LOVEEE!!🥺❤️, no words can explain how much i love youuu, sooo lucky that you are my parther babyyy, always focus ra sa imong school babyyy, remember I'm always here, to support you, proud of you on what you achieve babyyy, I LOVE YOUUU!!🥺🥺
+
+HAPPY 3RD ANNIVERSARY TO US MY BABYYYYY!!❤️❤️, and hopefully more years together babyyy!! I LOVE YOUUU SOOO MUCHHH MY LOVEEEEE!!😚🫀</div>
+        <div id="scrollHint">♡ A little more love is waiting below ♡</div>
+        <div id="audioStatus">♫ A song for you</div>
+      </div>
+    </article>
+  </main>
+
+  <audio id="backgroundMusic" src="a1.mp3" preload="auto" loop></audio>
+
+  <script>
+    const hackingScreen = document.getElementById("hackingScreen");
+    const terminalLines = document.getElementById("terminalLines");
+    const whiteScreen = document.getElementById("whiteScreen");
+    const letterWrap = document.getElementById("letterWrap");
+    const openLetter = document.getElementById("openLetter");
+    const surpriseScreen = document.getElementById("surpriseScreen");
+    const loveCard = document.getElementById("loveCard");
+    const cardScroller = document.getElementById("cardScroller");
+    const backgroundMusic = document.getElementById("backgroundMusic");
+    const photo = document.getElementById("photo");
+    const scrollHint = document.getElementById("scrollHint");
+    const audioStatus = document.getElementById("audioStatus");
+
+    // The image is named p1.img as requested. This fetch fallback tells the
+    // browser to decode it as an image even if the host serves .img as a generic file.
+    fetch("p1.img")
+      .then(response => {
+        if (!response.ok) throw new Error("Image file not found");
+        return response.blob();
+      })
+      .then(blob => {
+        const imageBlob = blob.type.startsWith("image/")
+          ? blob
+          : new Blob([blob], { type: "image/jpeg" });
+        const imageUrl = URL.createObjectURL(imageBlob);
+        photo.src = imageUrl;
+      })
+      .catch(() => {
+        photo.alt = "Please place your picture file named p1.img beside index.html.";
+        photo.style.minHeight = "150px";
+      });
+
+    // Harmless movie-style terminal messages. This is only a visual joke;
+    // it does not connect to or access any device, account, or network.
+    const fakeLines = [
+      ["[BOOT] Initializing LOVE_PROTOCOL...", "dim"],
+      ["[SYS] Scanning for one very special person...", "dim"],
+      ["[OK] Target identified: MY FAVORITE HUMAN", "good"],
+      ["[NET] Establishing secure heart-to-heart connection...", "dim"],
+      ["[WARN] Too much cuteness detected ❤️", "alert"],
+      ["[SYS] Loading 3 years of beautiful memories...", "dim"],
+      ["[OK] All memories successfully protected.", "good"],
+      ["[ACCESS] Opening a very special message...", "good"],
+      ["[NOTICE] This system runs entirely on love.", "alert"],
+      ["[DONE] Surprise sequence ready.", "good"]
+    ];
+
+    function addTerminalLine(text, className) {
+      const line = document.createElement("p");
+      line.className = "terminal-line " + className;
+      line.textContent = text;
+      terminalLines.appendChild(line);
+      while (terminalLines.children.length > 15) {
+        terminalLines.removeChild(terminalLines.firstChild);
+      }
+    }
+
+    let lineIndex = 0;
+    const startTime = Date.now();
+    const clockTimer = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startTime) / 1000);
+      document.getElementById("clock").textContent =
+        "00:00:" + String(elapsed).padStart(2, "0");
+    }, 250);
+
+    const terminalTimer = setInterval(() => {
+      if (lineIndex < fakeLines.length) {
+        addTerminalLine(fakeLines[lineIndex][0], fakeLines[lineIndex][1]);
+        lineIndex++;
+      } else {
+        clearInterval(terminalTimer);
+      }
+    }, 230);
+
+    // After 3 seconds, fade to white and pop in the letter.
+    setTimeout(() => {
+      clearInterval(terminalTimer);
+      clearInterval(clockTimer);
+      hackingScreen.style.opacity = "0";
+      setTimeout(() => {
+        hackingScreen.style.display = "none";
+        whiteScreen.classList.add("visible");
+        letterWrap.classList.add("pop");
+        setTimeout(() => openLetter.classList.add("show"), 650);
+      }, 850);
+    }, 3000);
+
+    openLetter.addEventListener("click", async () => {
+      whiteScreen.style.opacity = "0";
+      setTimeout(() => {
+        whiteScreen.style.display = "none";
+        surpriseScreen.classList.add("visible");
+        loveCard.classList.add("pop");
+      }, 500);
+
+      // Keep the card and page locked while the message scrolls by itself.
+      document.body.style.overflow = "hidden";
+      cardScroller.style.overflowY = "hidden";
+      scrollHint.classList.remove("hidden");
+
+      // Start the music after the picture/message have popped into view.
+      // This is still part of the user's tap action, so mobile browsers allow it.
+      setTimeout(async () => {
+        try {
+          backgroundMusic.volume = 0.55;
+          await backgroundMusic.play();
+          audioStatus.textContent = "♫ Playing our little anniversary song ♡";
+        } catch (error) {
+          audioStatus.textContent = "♫ Music could not start. Check that a1.mp3 is beside index.html.";
+        }
+        startAutomaticScroll();
+      }, 1500);
+    });
+
+    function startAutomaticScroll() {
+      const maxScroll = cardScroller.scrollHeight - cardScroller.clientHeight;
+
+      if (maxScroll <= 2) {
+        finishReading();
+        return;
+      }
+
+      const duration = Math.max(18000, maxScroll * 42); // slow, readable pace
+      const start = performance.now();
+
+      function step(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        cardScroller.scrollTop = maxScroll * progress;
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          finishReading();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function finishReading() {
+      cardScroller.style.overflowY = "auto";
+      cardScroller.style.touchAction = "pan-y";
+      document.body.style.overflow = "hidden"; // only the card can scroll
+      scrollHint.textContent = "♡ You can scroll now and read it again ♡";
+      scrollHint.classList.add("hidden");
+    }
+  </script>
+</body>
+</html>
