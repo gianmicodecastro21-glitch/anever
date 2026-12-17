@@ -318,7 +318,7 @@
     <article id="loveCard">
       <div id="cardScroller">
         <div id="photoFrame">
-          <img id="photo" src="p1.img" alt="Our special anniversary picture">
+          <img id="photo" src="p1.jpg" alt="Our special anniversary picture">
           <p class="photo-caption">A little piece of my favorite memories ♡</p>
         </div>
 
@@ -352,9 +352,9 @@ HAPPY 3RD ANNIVERSARY TO US MY BABYYYYY!!❤️❤️, and hopefully more years 
     const scrollHint = document.getElementById("scrollHint");
     const audioStatus = document.getElementById("audioStatus");
 
-    // The image is named p1.img as requested. This fetch fallback tells the
+    // The image is named p1.jpg as requested. This fetch fallback tells the
     // browser to decode it as an image even if the host serves .img as a generic file.
-    fetch("p1.img")
+    fetch("p1.jpg")
       .then(response => {
         if (!response.ok) throw new Error("Image file not found");
         return response.blob();
@@ -367,7 +367,7 @@ HAPPY 3RD ANNIVERSARY TO US MY BABYYYYY!!❤️❤️, and hopefully more years 
         photo.src = imageUrl;
       })
       .catch(() => {
-        photo.alt = "Please place your picture file named p1.img beside index.html.";
+        photo.alt = "Please place your picture file named p1.jpg beside index.html.";
         photo.style.minHeight = "150px";
       });
 
